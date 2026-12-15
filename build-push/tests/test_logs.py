@@ -11,6 +11,9 @@ def test_logs(capsys: pytest.CaptureFixture[str]) -> None:
     logger.warning("careful")
     logger.error("{}", "100%\nbroken")
     err = capsys.readouterr().err
-    assert "details" in err
-    assert "from <apt> {}\n" in err
+    details, output, *_ = err.splitlines()
+    assert "DEBUG" in details
+    assert details.endswith("details")
+    assert "DEBUG" in output
+    assert output.endswith("from <apt> {}")
     assert err.endswith("::warning::careful\n::error::100%25%0Abroken\n")

@@ -18,7 +18,7 @@ def setup() -> None:
     """
     logger.remove()
     logger.enable("slipstage")
-    logger.add(sys.stderr, level="DEBUG", format=_line, filter=_plain, colorize=True)
+    logger.add(sys.stderr, level="DEBUG", format=DEBUG_FORMAT, filter=_plain, colorize=True)
     logger.add(_annotate, level="WARNING")
 
 
@@ -27,13 +27,6 @@ def _plain(record: "Record") -> bool:
     Whether this isn't shown as an annotation.
     """
     return record["level"].no < logger.level("WARNING").no
-
-
-def _line(record: "Record") -> str:
-    """
-    The format of a line. What the build prints stays as it is.
-    """
-    return "{message}\n" if record["extra"].get("output") else f"{DEBUG_FORMAT}\n"
 
 
 def _annotate(message: "Message") -> None:
