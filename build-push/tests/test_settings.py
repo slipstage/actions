@@ -40,19 +40,19 @@ def test_invalid_name(text: str) -> None:
 
 
 def test_empty_inputs_take_defaults(monkeypatch: pytest.MonkeyPatch, output: Path) -> None:
-    for name in ("WORKDIR", "REGISTRY", "NO_CACHE", "PUSH", "TAGS"):
-        monkeypatch.setenv(f"SLIPSTAGE_{name}", "")
+    for name in ("SLIPSTAGE_REGISTRY", "SLIPSTAGE_NO_CACHE", "PUSH", "TAGS"):
+        monkeypatch.setenv(name, "")
     inputs = Inputs()
     assert (inputs.registry, inputs.push, inputs.tags, inputs.output) == (Registry.GHCR, False, [], output)
 
 
 def test_tags_split_on_commas_and_lines(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SLIPSTAGE_TAGS", "ghcr.io/a/b:1, ghcr.io/a/b:2\n\nghcr.io/a/c\n")
+    monkeypatch.setenv("TAGS", "ghcr.io/a/b:1, ghcr.io/a/b:2\n\nghcr.io/a/c\n")
     assert [each.tag for each in Inputs().tags] == ["1", "2", None]
 
 
 def test_push_needs_tags(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SLIPSTAGE_PUSH", "true")
+    monkeypatch.setenv("PUSH", "true")
     with pytest.raises(ValidationError, match="push needs tags"):
         Inputs()
 

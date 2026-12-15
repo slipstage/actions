@@ -41,12 +41,12 @@ runs:
 
     - id: build
       shell: bash
+      working-directory: ${{ inputs.workdir }}
       env:
-        SLIPSTAGE_WORKDIR: ${{ inputs.workdir }}
         SLIPSTAGE_ENGINE: ${{ inputs.engine }}
         SLIPSTAGE_REGISTRY: ${{ inputs.registry }}
         SLIPSTAGE_NO_CACHE: ${{ inputs.no-cache }}
-        SLIPSTAGE_PUSH: ${{ inputs.push }}
-        SLIPSTAGE_TAGS: ${{ inputs.tags }}
+        PUSH: ${{ inputs.push }}
+        TAGS: ${{ inputs.tags }}
       # slipstage comes from main, and everything else from the lock file
       run: uv run --project "$GITHUB_ACTION_PATH" --no-dev --upgrade-package slipstage python "$GITHUB_ACTION_PATH/src"

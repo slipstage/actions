@@ -3,10 +3,9 @@ The action's inputs.
 """
 
 import subprocess
-from pathlib import Path
 from typing import Any, Self, override
 
-from pydantic import DirectoryPath, Field, FilePath, field_validator, model_validator
+from pydantic import Field, FilePath, field_validator, model_validator
 from pydantic_settings import SettingsConfigDict
 from slipstage.enums import Engine
 from slipstage.errors import EngineUnreachableError
@@ -22,9 +21,8 @@ class Inputs(Settings):
 
     model_config = SettingsConfigDict(env_ignore_empty=True, enable_decoding=False)
 
-    workdir: DirectoryPath = Path()
-    push: bool = False
-    tags: list[Name] = Field(default=[])
+    push: bool = Field(default=False, validation_alias="PUSH")
+    tags: list[Name] = Field(default=[], validation_alias="TAGS")
     output: FilePath = Field(validation_alias="GITHUB_OUTPUT")
     summary: FilePath = Field(validation_alias="GITHUB_STEP_SUMMARY")
 

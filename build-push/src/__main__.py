@@ -4,6 +4,7 @@ Builds a slip from slipstage.yaml and pushes it.
 
 import asyncio
 import sys
+from pathlib import Path
 
 from loguru import logger
 from pydantic import ValidationError
@@ -22,7 +23,7 @@ async def run(inputs: Inputs) -> None:
     """
     Build the slip, push it if asked to, and write the outputs and the summary.
     """
-    _, manifest = check.run(inputs.workdir)
+    _, manifest = check.run(Path())
     async with connect(inputs.engine, inputs.engine_url) as connection:
         # slipstage logs each line as it comes
         async for _ in build.run(connection, manifest, inputs.registry, no_cache=inputs.no_cache):
@@ -30,7 +31,7 @@ async def run(inputs: Inputs) -> None:
         async with disk.new(connection, manifest, inputs.registry) as volume:
             async for _ in disk.run(connection, manifest, volume):
                 pass
-            slip = await export.run(connection, manifest, volume, inputs.workdir)
+            slip = await export.run(connection, manifest, volume, Path())
     pushed = []
     for name in inputs.tags if inputs.push else []:
         target = Target(repository=name.repository, tags=[name.tag or manifest.version or "latest"])
