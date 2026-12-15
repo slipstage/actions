@@ -23,7 +23,7 @@ async def run(inputs: Inputs) -> None:
     """
     Build the slip, push it if asked to, and write the outputs and the summary.
     """
-    _, manifest = check.run(Path())
+    path, manifest = check.run(Path())
     async with connect(inputs.engine, inputs.engine_url) as connection:
         # slipstage logs each line as it comes
         async for _ in build.run(connection, manifest, inputs.registry, no_cache=inputs.no_cache):
@@ -37,7 +37,7 @@ async def run(inputs: Inputs) -> None:
         target = Target(repository=name.repository, tags=[name.tag or manifest.version or "latest"])
         pushed.append(await push.run(manifest, slip, target))
     Outputs.of(slip, pushed).write(inputs.output)
-    summary.write(inputs.summary, summary.markdown(manifest, slip, pushed))
+    summary.write(inputs.summary, summary.markdown(manifest, inputs.link(path), slip, pushed))
 
 
 def main() -> None:

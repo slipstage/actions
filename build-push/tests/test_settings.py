@@ -16,6 +16,10 @@ def output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("SLIPSTAGE_ENGINE", "docker")
     monkeypatch.setenv("GITHUB_OUTPUT", str(path))
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(path))
+    monkeypatch.setenv("GITHUB_SERVER_URL", "https://github.com")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/name")
+    monkeypatch.setenv("GITHUB_SHA", "abc123")
+    monkeypatch.setenv("GITHUB_WORKSPACE", str(tmp_path))
     return path
 
 
@@ -44,6 +48,13 @@ def test_empty_inputs_take_defaults(monkeypatch: pytest.MonkeyPatch, output: Pat
         monkeypatch.setenv(name, "")
     inputs = Inputs()
     assert (inputs.registry, inputs.push, inputs.tags, inputs.output) == (Registry.GHCR, False, [], output)
+
+
+def test_links_to_a_file_in_the_repository(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    (tmp_path / "lts").mkdir()
+    monkeypatch.chdir(tmp_path / "lts")
+    link = Inputs().link(Path("slipstage.yaml"))
+    assert link == "https://github.com/owner/name/blob/abc123/lts/slipstage.yaml"
 
 
 def test_tags_split_on_commas_and_lines(monkeypatch: pytest.MonkeyPatch) -> None:

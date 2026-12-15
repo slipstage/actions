@@ -23,18 +23,15 @@ build:
     packages:
       - gnome
 """
-BUILT = """\
-### My Desktop
+SOURCE = "https://github.com/a/b/blob/main/slipstage.yaml"
+ABOUT = f"""\
+## My Desktop 1.0
 
-| slip | version | base | arch | size | disk |
-| --- | --- | --- | --- | --- | --- |
-| `my-desktop_1.0.slip` | 1.0 | `debian:lts` | `amd64` | 2.0GiB | 8.0GiB |
-"""
-PUSHED = f"""
-| pushed | digest |
-| --- | --- |
-| `ghcr.io/a/b:1` | `{DIGEST}` |
-| `ghcr.io/a/b:2` | `{DIGEST}` |
+GNOME on Debian
+
+- **source**: [slipstage.yaml]({SOURCE})
+- **base**: `debian:lts` for `amd64`
+- **size**: 2.0GiB, or 8.0GiB uncompressed
 """
 
 
@@ -44,10 +41,11 @@ def slip() -> Exported:
     return Exported(path=Path("my-desktop_1.0.slip"), digest=DIGEST, disk_digest=DIGEST, **sizes)
 
 
-def test_built(slip: Exported) -> None:
-    assert summary.markdown(Manifest.from_yaml(MANIFEST), slip, []) == BUILT
+def test_not_pushed(slip: Exported) -> None:
+    assert summary.markdown(Manifest.from_yaml(MANIFEST), SOURCE, slip, []) == ABOUT + "- **pushed**: -\n"
 
 
 def test_pushed(slip: Exported) -> None:
     pushed = [Pushed(repository=Repository.model_validate("ghcr.io/a/b"), tags=["1", "2"], digest=DIGEST)]
-    assert summary.markdown(Manifest.from_yaml(MANIFEST), slip, pushed) == BUILT + PUSHED
+    names = f"- **pushed**: `ghcr.io/a/b:1@{DIGEST}`, `ghcr.io/a/b:2@{DIGEST}`\n"
+    assert summary.markdown(Manifest.from_yaml(MANIFEST), SOURCE, slip, pushed) == ABOUT + names
