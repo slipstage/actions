@@ -1,0 +1,52 @@
+name: build and push a slip
+description: builds a slip from slipstage.yaml and pushes it to a registry.
+
+inputs:
+  workdir:
+    description: folder with the slipstage.yaml
+    default: .
+  engine:
+    description: container engine to build with
+    default: docker
+  registry:
+    description: registry that base images come from
+    default: ghcr.io
+  no-cache:
+    description: build without the cache
+    default: "false"
+  push:
+    description: push the slip
+    default: "false"
+  tags:
+    description: list of names to push the slip as
+
+outputs:
+  slip:
+    description: path of the slip
+    value: ${{ steps.build.outputs.slip }}
+  digest:
+    description: digest of the pushed slip
+    value: ${{ steps.build.outputs.digest }}
+  metadata:
+    description: names and digest of the pushed slip, as json
+    value: ${{ steps.build.outputs.metadata }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.4.0
+      with:
+        enable-cache: true
+        cache-dependency-glob: ${{ github.action_path }}/uv.lock
+
+    - id: build
+      shell: bash
+      env:
+        SLIPSTAGE_WORKDIR: ${{ inputs.workdir }}
+        SLIPSTAGE_ENGINE: ${{ inputs.engine }}
+        SLIPSTAGE_REGISTRY: ${{ inputs.registry }}
+        SLIPSTAGE_NO_CACHE: ${{ inputs.no-cache }}
+        SLIPSTAGE_PUSH: ${{ inputs.push }}
+        SLIPSTAGE_TAGS: ${{ inputs.tags }}
+      # slipstage comes from main, and everything else from the lock file
+      run: uv run --project "$GITHUB_ACTION_PATH" --no-dev --upgrade-package slipstage python "$GITHUB_ACTION_PATH/src"

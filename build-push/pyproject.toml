@@ -1,0 +1,41 @@
+[project]
+name = "slipstage-build"
+version = "0.1.0"
+description = "the build-push action: builds a slip from slipstage.yaml and pushes it to a registry"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "loguru>=0.8.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "slipstage",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.uv.sources]
+# the main branch, as an archive because uv can't clone a SHA-256 repository
+slipstage = { url = "https://github.com/slipstage/slipstage/archive/main.tar.gz" }
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PTH", "TRY", "EM", "PL", "N"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config"]
+filterwarnings = ["error"]
