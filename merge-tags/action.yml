@@ -1,0 +1,34 @@
+name: merge the tags of a slip
+description: merges pushed slips of several architectures under one tag.
+
+inputs:
+  tags:
+    description: list of names to push the merged slip as, besides its version, all in one repository
+    required: true
+  sources:
+    description: list of tags or digests to merge, one for each architecture
+    required: true
+
+outputs:
+  digest:
+    description: digest of the merged slip
+    value: ${{ steps.merge.outputs.digest }}
+  metadata:
+    description: names and digest of the merged slip, as json
+    value: ${{ steps.merge.outputs.metadata }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.4.0
+      with:
+        enable-cache: true
+        cache-dependency-glob: ${{ github.action_path }}/../uv.lock
+
+    - id: merge
+      shell: bash
+      env:
+        TAGS: ${{ inputs.tags }}
+        SOURCES: ${{ inputs.sources }}
+      # slipstage comes from main, and everything else from the lock file
+      run: uv run --project "$GITHUB_ACTION_PATH/.." --no-dev --upgrade-package slipstage merge-tags-action

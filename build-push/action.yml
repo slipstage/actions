@@ -11,6 +11,8 @@ inputs:
   registry:
     description: registry that base images come from
     default: ghcr.io
+  arch:
+    description: architecture to build for, instead of the one in slipstage.yaml
   no-cache:
     description: build without the cache
     default: "false"
@@ -18,7 +20,7 @@ inputs:
     description: push the slip
     default: "false"
   tags:
-    description: list of names to push the slip as
+    description: list of names to push the slip as, besides its version
 
 outputs:
   slip:
@@ -37,7 +39,7 @@ runs:
     - uses: astral-sh/setup-uv@v10.4.0
       with:
         enable-cache: true
-        cache-dependency-glob: ${{ github.action_path }}/uv.lock
+        cache-dependency-glob: ${{ github.action_path }}/../uv.lock
 
     - id: build
       shell: bash
@@ -45,8 +47,9 @@ runs:
       env:
         SLIPSTAGE_ENGINE: ${{ inputs.engine }}
         SLIPSTAGE_REGISTRY: ${{ inputs.registry }}
+        SLIPSTAGE_ARCH: ${{ inputs.arch }}
         SLIPSTAGE_NO_CACHE: ${{ inputs.no-cache }}
         PUSH: ${{ inputs.push }}
         TAGS: ${{ inputs.tags }}
       # slipstage comes from main, and everything else from the lock file
-      run: uv run --project "$GITHUB_ACTION_PATH" --no-dev --upgrade-package slipstage python "$GITHUB_ACTION_PATH/src"
+      run: uv run --project "$GITHUB_ACTION_PATH/.." --no-dev --upgrade-package slipstage build-push-action

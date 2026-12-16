@@ -7,6 +7,39 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "actions"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "loguru" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "slipstage" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "loguru", specifier = ">=0.8.0" },
+    { name = "pydantic", specifier = ">=2.14.4" },
+    { name = "pydantic-settings", specifier = ">=2.16.3" },
+    { name = "slipstage", url = "https://github.com/slipstage/slipstage/archive/main.tar.gz" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=2.4.1" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "ruff", specifier = ">=0.17.6" },
+]
+
+[[package]]
 name = "aiodocker"
 version = "0.27.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1269,7 +1302,7 @@ dependencies = [
     { name = "ruamel-yaml" },
     { name = "yarl" },
 ]
-sdist = { hash = "sha256:f23e7d05c842c9fe8e515ab695c6eaf920bc133a2a4e0adea8181bc3e079a6bf" }
+sdist = { hash = "sha256:bd1c654eb542a3ce240e99115f6908e436712ef8b55d95c72ebfb1bf305462e4" }
 
 [package.metadata]
 requires-dist = [
@@ -1291,39 +1324,6 @@ requires-dist = [
     { name = "yarl", specifier = ">=1.25" },
 ]
 provides-extras = ["cli"]
-
-[[package]]
-name = "slipstage-build"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "loguru" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "slipstage" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "loguru", specifier = ">=0.8.0" },
-    { name = "pydantic", specifier = ">=2.14.4" },
-    { name = "pydantic-settings", specifier = ">=2.16.3" },
-    { name = "slipstage", url = "https://github.com/slipstage/slipstage/archive/main.tar.gz" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = ">=2.4.1" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "ruff", specifier = ">=0.17.6" },
-]
 
 [[package]]
 name = "text-unidecode"

@@ -7,7 +7,7 @@ from slipstage.registry import Repository
 from slipstage.stages.export import Exported
 from slipstage.stages.push import Pushed
 
-import summary
+from actions import summary
 
 DIGEST = f"sha256:{'a' * 64}"
 MANIFEST = """
@@ -42,10 +42,23 @@ def slip() -> Exported:
 
 
 def test_not_pushed(slip: Exported) -> None:
-    assert summary.markdown(Manifest.from_yaml(MANIFEST), SOURCE, slip, []) == ABOUT + "- **pushed**: -\n"
+    assert summary.built(Manifest.from_yaml(MANIFEST), SOURCE, slip, []) == ABOUT + "- **pushed**: -\n"
 
 
 def test_pushed(slip: Exported) -> None:
     pushed = [Pushed(repository=Repository.model_validate("ghcr.io/a/b"), tags=["1", "2"], digest=DIGEST)]
     names = f"- **pushed**: `ghcr.io/a/b:1@{DIGEST}`, `ghcr.io/a/b:2@{DIGEST}`\n"
-    assert summary.markdown(Manifest.from_yaml(MANIFEST), SOURCE, slip, pushed) == ABOUT + names
+    assert summary.built(Manifest.from_yaml(MANIFEST), SOURCE, slip, pushed) == ABOUT + names
+
+
+def test_merged() -> None:
+    pushed = Pushed(repository=Repository.model_validate("ghcr.io/a/b"), tags=["1", "2"], digest=DIGEST)
+    assert (
+        summary.merged(["1-amd64", "1-arm64"], pushed)
+        == f"""\
+## ghcr.io/a/b
+
+- **merged**: `1-amd64`, `1-arm64`
+- **pushed**: `ghcr.io/a/b:1@{DIGEST}`, `ghcr.io/a/b:2@{DIGEST}`
+"""
+    )

@@ -28,10 +28,10 @@ jobs:
       - uses: slipstage/actions/build-push@main
         with:
           push: true
-          tags: |
-            ghcr.io/owner/my-desktop:latest
-            ghcr.io/owner/my-desktop:1.0
+          tags: ghcr.io/owner/my-desktop:latest
 ```
+
+to build for several architectures, see [merge-tags](../merge-tags).
 
 ### inputs
 
@@ -40,11 +40,19 @@ jobs:
 | `workdir` | `.` | folder with the `slipstage.yaml` |
 | `engine` | `docker` | container engine to build with, `docker` or `podman` |
 | `registry` | `ghcr.io` | registry that base images come from |
+| `arch` | | architecture to build for, `amd64` or `arm64`, instead of the one in `slipstage.yaml` |
 | `no-cache` | `false` | build without the cache |
 | `push` | `false` | push the slip |
 | `tags` | | list of names to push the slip as, separated by commas or new lines |
 
-a name in `tags` without a tag, such as `ghcr.io/owner/my-desktop`, takes the version in `slipstage.yaml`, or `latest` if there is none.
+the version in `slipstage.yaml` is always pushed as a tag too, so `ghcr.io/owner/my-desktop` alone is enough.
+
+| `version` | `arch` | `tags` | pushed |
+| --- | --- | --- | --- |
+| `1.0` | | `ghcr.io/owner/my-desktop` | `1.0` |
+| `1.0` | | `ghcr.io/owner/my-desktop:latest` | `1.0`, `latest` |
+| `1.0` | `arm64` | `ghcr.io/owner/my-desktop:latest-arm64` | `1.0-arm64`, `latest-arm64` |
+| none | | `ghcr.io/owner/my-desktop` | `latest` |
 
 ### outputs
 
@@ -55,12 +63,3 @@ a name in `tags` without a tag, such as `ghcr.io/owner/my-desktop`, takes the ve
 | `metadata` | names and digest of the pushed slip, as json |
 
 `digest` and `metadata` are empty without a push. the workflow run's page also gets a summary of what was built and pushed.
-
-### development
-
-```shell
-uv sync
-uv run ruff check .
-uv run mypy
-uv run pytest
-```

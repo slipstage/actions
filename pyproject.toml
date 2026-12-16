@@ -1,7 +1,7 @@
 [project]
-name = "slipstage-build"
+name = "actions"
 version = "0.1.0"
-description = "the build-push action: builds a slip from slipstage.yaml and pushes it to a registry"
+description = "github actions for slipstage"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -10,6 +10,14 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "slipstage",
 ]
+
+[project.scripts]
+build-push-action = "actions.cli:build_push_action"
+merge-tags-action = "actions.cli:merge_tags_action"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
@@ -31,11 +39,9 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PTH", "TRY", "EM", "PL", "N"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
-mypy_path = "src"
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
 addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config"]
 filterwarnings = ["error"]

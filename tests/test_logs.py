@@ -1,7 +1,7 @@
 import pytest
 from loguru import logger
 
-import logs
+from actions import logs
 
 
 def test_logs(capsys: pytest.CaptureFixture[str]) -> None:
